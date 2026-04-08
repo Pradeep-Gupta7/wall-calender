@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 📅 WallCal — Interactive Wall Calendar Component
 
-## Getting Started
+A polished, interactive wall calendar built with **Next.js 15** + **TypeScript**, featuring day range selection, integrated notes, holiday markers, dark mode, and a physical wall calendar aesthetic.
 
-First, run the development server:
+---
+
+## ✨ Features
+
+| Feature | Details |
+|---|---|
+| **Wall Calendar Aesthetic** | Spiral binding rings, hero photography image, angled month label |
+| **Day Range Selector** | Click start then click end. Visual states: selected, in-range, hover preview |
+| **Integrated Notes** | Per-month and per-range notes, auto-saved to localStorage |
+| **Holiday Markers** | Red dot indicators on holiday dates with sidebar list |
+| **Dark Mode** | Full dark theme toggle, preference persisted to localStorage |
+| **Month Navigation** | Flip animation on month change with prev/next buttons |
+| **Responsive Design** | Side-by-side on desktop, stacked on mobile |
+| **Keyboard Accessible** | All day cells focusable and Enter to select |
+
+---
+
+## Running Locally
 
 ```bash
+cd wall-calendar
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Architecture
 
-## Learn More
+```
+src/
+├── app/
+│   ├── globals.css        # All custom CSS (design tokens, components, animations)
+│   ├── layout.tsx         # Root layout + metadata + Google Fonts
+│   └── page.tsx           # Page root - manages theme + month/year state
+├── components/
+│   ├── WallCalendar.tsx   # Main calendar component (grid, range selection, notes)
+│   ├── SidePanel.tsx      # Sidebar: instructions, holidays, legend
+│   └── TopBar.tsx         # Header with logo + theme toggle
+└── lib/
+    └── calendar.ts        # Utilities: date math, holidays data, localStorage helpers
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Key Design Decisions
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- CSS Custom Properties for theming (light/dark) - no runtime JS style injection
+- localStorage for notes persistence (range key = range_YYYY-MM-DD_YYYY-MM-DD, month key = month_YYYY_M)
+- Lifted state for month/year to keep SidePanel holidays in sync with the calendar
+- CSS-only animations (flipIn, cardEntrance, selectedPulse) for performance
+- aria-* attributes on all interactive grid cells for accessibility
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Design Choices
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Playfair Display serif for headings - evokes a premium print calendar feel
+- Inter sans-serif for body - clean, highly legible
+- Blue (#1e6fde) as primary - matches the reference inspiration image's bold blue accent
+- Cards with subtle shadows, borders, and hover lift effects
+- Spiral rings rendered with CSS gradients, no images needed
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Tech Stack
+
+- Next.js 15 (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS v4 (for reset/base; components use custom CSS)
+- No external component libraries
+
+---
+
+## Notes Persistence
+
+Notes are saved automatically to localStorage:
+- Month notes: cal_note_month_{year}_{month}
+- Range notes: cal_note_range_{start-date}_{end-date}
+
+No backend required - purely client-side.

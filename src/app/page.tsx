@@ -1,65 +1,107 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+import { TopBar } from "@/components/TopBar";
+import WallCalendar from "@/components/WallCalendar";
+import SidePanel from "@/components/SidePanel";
+import LiveClock from "@/components/LiveClock";
+import { AppEvent, storage } from "@/lib/calendar";
 
 export default function Home() {
+  const today = new Date();
+  const [isDark, setIsDark] = useState(false);
+  const [month, setMonth]   = useState(today.getMonth());
+  const [year, setYear]     = useState(today.getFullYear());
+  
+  const [range, setRange] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
+  const [events, setEvents] = useState<AppEvent[]>([]);
+
+  useEffect(() => {
+    setEvents(storage.getEvents());
+    const saved = localStorage.getItem("cal_theme");
+    if (saved === "dark") {
+      setIsDark(true);
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+
+    // Auto-clear selection when clicking outside calendar panes
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        !target.closest('#calendar-card') && 
+        !target.closest('.side-card') &&
+        !target.closest('.modal-content') &&
+        !target.closest('.modal-overlay') &&
+        !target.closest('.create-event-btn') &&
+        !target.closest('.mobile-fab-create')
+      ) {
+        setRange({ start: null, end: null });
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("touchstart", handleOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("touchstart", handleOutside);
+    };
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.setAttribute("data-theme", next ? "dark" : "light");
+    localStorage.setItem("cal_theme", next ? "dark" : "light");
+  };
+
+  const handleMonthChange = (m: number, y: number) => {
+    setMonth(m);
+    setYear(y);
+  };
+
+  const clearRange = () => {
+    setRange({ start: null, end: null });
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="app-shell">
+      {/* Animated background blobs */}
+      <div className="app-bg" aria-hidden="true" />
+
+      {/* Top nav */}
+      <TopBar isDark={isDark} onToggle={toggleTheme} />
+
+      {/* Hero heading */}
+      <div className="page-hero">
+        <h1 className="interactive-heading">
+          Your Personal <span>Calendar</span> Experience
+        </h1>
+        <p className="interactive-caption">Organize your days, seamlessly plan trips, and track holidays—all in a beautiful, interactive wall calendar design.</p>
+      </div>
+
+      {/* Main content */}
+      <main className="main-layout" id="main-content">
+        <WallCalendar
+          isDark={isDark}
+          month={month}
+          year={year}
+          onMonthChange={handleMonthChange}
+          range={range}
+          setRange={setRange}
+          events={events}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        <LiveClock />
+        <SidePanel 
+          month={month} 
+          year={year} 
+          range={range}
+          clearRange={clearRange}
+          events={events}
+          setEvents={setEvents}
+        />
       </main>
+
+      <footer className="app-footer" />
+
     </div>
   );
 }
